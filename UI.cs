@@ -1,0 +1,88 @@
+using System;
+using System.Drawing;
+using System.Windows.Forms;
+using Microsoft.Win32;
+using System.Runtime.InteropServices;
+
+namespace AConvert {
+ class Owner:IWin32Window {
+    public IntPtr Handle{get;private set;}
+    public Owner(int hwnd){Handle=new IntPtr(hwnd);}
+ }
+ class Bubble:Form {
+    protected override void WndProc(ref Message m){
+        // Let clicks reach the conversion without taking focus from Word.
+        if(m.Msg==0x21){m.Result=new IntPtr(3);return;}
+        base.WndProc(ref m);
+    }
+    protected override bool ShowWithoutActivation{get{return true;}}
+    protected override CreateParams CreateParams{get{var p=base.CreateParams;p.ExStyle|=0x08000080;return p;}}
+    [DllImport("dwmapi.dll")]static extern int DwmSetWindowAttribute(IntPtr h,int attr,ref int value,int size);
+    public Bubble(string[] values,Action<int> accept){
+        ShowInTaskbar=false;FormBorderStyle=FormBorderStyle.None;StartPosition=FormStartPosition.Manual;
+        Font=new Font("Segoe UI",10);
+        bool dark=(int)Registry.GetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize","AppsUseLightTheme",1)==0;
+        BackColor=dark?Color.FromArgb(48,48,48):Color.FromArgb(247,249,252);
+        ForeColor=dark?Color.White:Color.FromArgb(22,52,78);
+        int x=5;
+        for(int i=0;i<values.Length;i++){
+            int index=i;
+            var b=new Label{Text=(i==0?"⇄  ":"")+values[i],AutoSize=false,UseMnemonic=false,Left=x,Top=3,Height=Font.Height+14,Cursor=Cursors.Hand,TextAlign=ContentAlignment.MiddleCenter};
+            b.Width=TextRenderer.MeasureText(b.Text,Font).Width+20;
+            b.MouseEnter+=(s,e)=>b.BackColor=dark?Color.FromArgb(48,78,98):Color.FromArgb(220,235,252);
+            b.MouseLeave+=(s,e)=>b.BackColor=BackColor;
+            b.Click+=(s,e)=>{try{accept(index);}catch(Exception err){MessageBox.Show(err.Message,"AConvert");}};
+            Controls.Add(b);x+=b.Width;
+        }
+        Size=new Size(x+5,Font.Height+20);
+    }
+    public void Place(int x,int y,int height,int hwnd){
+        var area=Screen.FromPoint(new Point(x,y)).WorkingArea;
+        Location=new Point(Math.Max(area.Left,Math.Min(area.Right-Width,x-20)),y+height+Height+6>area.Bottom?y-Height-4:y+height+4);
+        Show(new Owner(hwnd));
+
+        int rounded=2;DwmSetWindowAttribute(Handle,33,ref rounded,4);
+    }
+ }
+ class Preferences {
+    const string Path=@"HKEY_CURRENT_USER\Software\AConvert";
+    public int Digits=4,Delay=350;
+    public bool Enabled=true;
+    public string Custom="";
+    public static Preferences Load(){
+        using(Registry.CurrentUser.CreateSubKey(@"Software\AConvert")){} var p=new Preferences();
+        p.Digits=(int)Registry.GetValue(Path,"Digits",4);
+        p.Delay=(int)Registry.GetValue(Path,"Delay",350);
+        p.Enabled=(int)Registry.GetValue(Path,"Enabled",1)==1;
+        p.Custom=(string)Registry.GetValue(Path,"Custom","");
+        return p;
+    }
+    public string Target(Unit from){return (string)Registry.GetValue(Path,from.Name,from.Target);}
+    public void Remember(Unit from,Unit to){Registry.SetValue(Path,from.Name,to.Name);}
+    public void Edit(){
+        using(var f=new Form{Text="AConvert",Font=new Font("Segoe UI",10),StartPosition=FormStartPosition.CenterScreen,ClientSize=new Size(425,365),FormBorderStyle=FormBorderStyle.FixedDialog,MaximizeBox=false,MinimizeBox=false}){
+            var on=new CheckBox{Text="Suggest conversions as I type",Checked=Enabled,AutoSize=true,Left=20,Top=18};
+            var digits=new NumericUpDown{Minimum=0,Maximum=12,Value=Digits,Left=280,Top=58,Width=118};
+            var delay=new NumericUpDown{Minimum=50,Maximum=3000,Increment=50,Value=Delay,Left=280,Top=98,Width=118};
+            var custom=new TextBox{Text=Custom,Multiline=true,ScrollBars=ScrollBars.Vertical,Left=20,Top=198,Width=378,Height=95};
+            var save=new Button{Text="Save",Top=310,Left=300,Width=98,Height=34};
+            var cancel=new Button{Text="Cancel",Top=310,Left=190,Width=98,Height=34,DialogResult=DialogResult.Cancel};
+            f.CancelButton=cancel;
+            f.Controls.AddRange(new Control[]{on,digits,delay,custom,save,cancel,
+                new Label{Text="Maximum decimal places",Left=20,Top=60,AutoSize=true},
+                new Label{Text="Suggestion delay (ms)",Left=20,Top=100,AutoSize=true},
+                new Label{Text="Custom units, one per line\r\nExample: smoot 1.7018 m",Left=20,Top=145,AutoSize=true}});
+            save.Click+=(s,e)=>{
+                try{new Engine(custom.Text);}
+                catch(Exception){MessageBox.Show("Use a new symbol, positive multiplier and known unit separated by single spaces.","Check custom units");return;}
+                Registry.SetValue(Path,"Digits",Digits=(int)digits.Value);
+                Registry.SetValue(Path,"Delay",Delay=(int)delay.Value);
+                Enabled=on.Checked;Registry.SetValue(Path,"Enabled",Enabled?1:0);
+                Registry.SetValue(Path,"Custom",Custom=custom.Text);
+                f.Close();
+            };
+            f.ShowDialog();
+        }
+    }
+ }
+}

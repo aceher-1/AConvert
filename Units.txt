@@ -1,0 +1,64 @@
+# dimension | canonical symbol | multiplier to base | default target | aliases
+length|m|1|ft|meter meters metre metres
+length|mm|.001|in|millimeter millimeters
+length|cm|.01|in|centimeter centimeters centimetres
+length|km|1000|mi|kilometer kilometers
+length|µm|1e-6|mm|um
+length|nm|1e-9|µm
+length|in|.0254|cm|inch inches " ″
+length|ft|.3048|m|foot feet ' ′
+length|yd|.9144|m|yard yards
+length|mi|1609.344|km|mile miles
+mass|kg|1|lb|kilogram kilograms
+mass|g|.001|oz|gram grams
+mass|mg|1e-6|g
+mass|lb|.45359237|kg|lbs pound pounds
+mass|oz|.028349523125|g|ounce ounces
+volume|L|.001|gal|l liter liters
+volume|mL|1e-6|L|ml
+volume|gal|.003785411784|L|gallon gallons
+speed|m/s|1|mph
+speed|km/h|.2777777777777778|mph|kph kmh
+speed|mph|.44704|km/h
+speed|ft/s|.3048|m/s|fps
+time|s|1|min|sec seconds second
+time|ms|.001|s
+time|µs|.000001|ms|us
+time|ns|1e-9|µs
+time|min|60|s|minutes minute
+time|h|3600|min|hr hours hour
+time|d|86400|h|days day
+pressure|Pa|1|psi
+pressure|kPa|1000|psi
+pressure|MPa|1e6|psi
+pressure|GPa|1e9|ksi
+pressure|psi|6894.757293168|MPa
+pressure|ksi|6894757.293168|MPa
+pressure|atm|101325|kPa
+pressure|bar|100000|psi
+energy|J|1|cal
+energy|kJ|1000|BTU
+energy|cal|4.184|J
+energy|kcal|4184|kJ
+energy|BTU|1055.05585262|J|Btu
+energy|Wh|3600|J
+energy|kWh|3600000|MJ
+energy|MJ|1e6|kWh
+power|W|1|hp|watt watts
+power|mW|.001|W
+power|kW|1000|hp
+power|MW|1e6|kW
+power|hp|745.699871582|kW
+force|N|1|lbf
+force|kN|1000|kip
+force|lbf|4.44822161526|N
+force|kip|4448.22161526|kN|kips
+torque|N·m|1|lb·ft|Nm N*m
+torque|lb·ft|1.35581794833|N·m|lb-ft lbf·ft
+density|kg/m³|1|pcf|kg/m3
+density|pcf|16.018463374|kg/m³|lb/ft³
+temperature|°C|1|°F|℃ Celsius
+temperature|°F|.5555555555555556|°C|℉ Fahrenheit
+temperature|K|1|°C|kelvin
+difference|Δ°C|1|Δ°F|ΔK
+difference|Δ°F|.5555555555555556|Δ°C

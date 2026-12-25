@@ -1,0 +1,30 @@
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+<Product Id="*" Name="AConvert" Language="1033" Version="0.1.0" Manufacturer="AConvert" UpgradeCode="F044C015-B16A-4143-995D-065C6360E268">
+<Package InstallerVersion="500" Compressed="yes" InstallScope="perUser" InstallPrivileges="limited"/>
+<MajorUpgrade DowngradeErrorMessage="A newer version is installed."/>
+<MediaTemplate EmbedCab="yes"/>
+<Directory Id="TARGETDIR" Name="SourceDir"><Directory Id="LocalAppDataFolder"><Directory Id="INSTALLDIR" Name="AConvert">
+<Component Id="Addin" Guid="855DCDCE-801A-40D6-8704-6EF9E42B70BD" Win64="yes">
+<File Id="Dll" Source="build\AConvert.dll"/>
+<RemoveFolder Id="INSTALLDIR" On="uninstall"/>
+<RegistryKey Root="HKCU" Key="Software\Microsoft\Office\Word\Addins\AConvert.Word">
+<RegistryValue Name="LoadBehavior" Type="integer" Value="3" KeyPath="yes"/>
+<RegistryValue Name="FriendlyName" Type="string" Value="AConvert"/>
+<RegistryValue Name="Description" Type="string" Value="Offline measurement conversion"/>
+</RegistryKey>
+<RegistryKey Root="HKCU" Key="Software\Classes\AConvert.Word\CLSID">
+<RegistryValue Type="string" Value="{11E0F36D-A8A3-4253-976D-DB3586CF939C}"/>
+</RegistryKey>
+<RegistryKey Root="HKCU" Key="Software\Classes\CLSID\{11E0F36D-A8A3-4253-976D-DB3586CF939C}">
+<RegistryKey Key="ProgId"><RegistryValue Type="string" Value="AConvert.Word"/></RegistryKey>
+<RegistryKey Key="InprocServer32">
+<RegistryValue Type="string" Value="mscoree.dll"/>
+<RegistryValue Name="ThreadingModel" Type="string" Value="Both"/>
+<RegistryValue Name="Class" Type="string" Value="AConvert.AddIn"/>
+<RegistryValue Name="Assembly" Type="string" Value="AConvert, Version=1.0.0.0, Culture=neutral, PublicKeyToken=null"/>
+<RegistryValue Name="RuntimeVersion" Type="string" Value="v4.0.30319"/>
+<RegistryValue Name="CodeBase" Type="string" Value="file:///[#Dll]"/>
+</RegistryKey></RegistryKey>
+</Component></Directory></Directory></Directory>
+<Feature Id="Main" Title="AConvert" Level="1"><ComponentRef Id="Addin"/></Feature>
+</Product></Wix>
