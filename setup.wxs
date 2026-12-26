@@ -1,5 +1,5 @@
 <Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
-<Product Id="*" Name="AConvert" Language="1033" Version="0.1.0" Manufacturer="AConvert" UpgradeCode="5995FB3F-FA1C-40E4-8994-7BB73C6A891F">
+<Product Id="*" Name="AConvert" Language="1033" Version="0.2.0" Manufacturer="AConvert" UpgradeCode="5995FB3F-FA1C-40E4-8994-7BB73C6A891F">
 <Package InstallerVersion="500" Compressed="yes" InstallScope="perUser" InstallPrivileges="limited"/>
 <MajorUpgrade DowngradeErrorMessage="A newer version is installed."/>
 <MediaTemplate EmbedCab="yes"/>

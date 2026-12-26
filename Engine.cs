@@ -31,7 +31,8 @@ namespace AConvert {
  }
  public class Engine {
     public Dictionary<string,Unit> Units=new Dictionary<string,Unit>();
-    public IEnumerable<Unit> Choices(Measure m) {return Units.Values.Distinct().Where(u=>u.Group==m.From.Group && u!=m.From);}
+    public IEnumerable<Unit> Choices(Measure m) {return Units.Values.Distinct().Where(u=>u.Group==m.From.Group && u!=m.From)
+        .OrderBy(u=>Math.Abs(Math.Log(u.Scale)-Math.Log(m.From.Scale)));}
     Regex parser;
     internal const string Number=@"(?:\d+ \d+/\d+|\d+/\d+|\d*[½¼¾⅛⅜⅝⅞]|(?:\d+(?:\.\d+)?|\.\d+)(?:[Ee][+-]?\d+)?)";
     static double Parse(string s) {

@@ -18,23 +18,56 @@ namespace AConvert {
     protected override bool ShowWithoutActivation{get{return true;}}
     protected override CreateParams CreateParams{get{var p=base.CreateParams;p.ExStyle|=0x08000080;return p;}}
     [DllImport("dwmapi.dll")]static extern int DwmSetWindowAttribute(IntPtr h,int attr,ref int value,int size);
+    public event Action Browsed;
+    Label Choice(string text,int left,int width,Action click){
+        var b=new Label{Text=text,AccessibleName=text,AccessibleRole=AccessibleRole.PushButton,
+            AutoSize=false,UseMnemonic=false,Left=left,Top=3,Height=Font.Height+14,
+            Width=width,Cursor=Cursors.Hand,TextAlign=ContentAlignment.MiddleCenter};
+        b.MouseEnter+=(s,e)=>b.BackColor=BackColor.GetBrightness()<0.5?
+            Color.FromArgb(48,78,98):Color.FromArgb(220,235,252);
+        b.MouseLeave+=(s,e)=>b.BackColor=BackColor;
+        b.Click+=(s,e)=>{try{click();}catch(Exception err){MessageBox.Show(err.Message,"AConvert");}};
+        Controls.Add(b);
+        return b;
+    }
     public Bubble(string[] values,Action<int> accept){
         ShowInTaskbar=false;FormBorderStyle=FormBorderStyle.None;StartPosition=FormStartPosition.Manual;
         Font=new Font("Segoe UI",10);
         bool dark=(int)Registry.GetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize","AppsUseLightTheme",1)==0;
         BackColor=dark?Color.FromArgb(48,48,48):Color.FromArgb(247,249,252);
         ForeColor=dark?Color.White:Color.FromArgb(22,52,78);
-        int x=5;
-        for(int i=0;i<values.Length;i++){
-            int index=i;
-            var b=new Label{Text=(i==0?"⇄  ":"")+values[i],AutoSize=false,UseMnemonic=false,Left=x,Top=3,Height=Font.Height+14,Cursor=Cursors.Hand,TextAlign=ContentAlignment.MiddleCenter};
-            b.Width=TextRenderer.MeasureText(b.Text,Font).Width+20;
-            b.MouseEnter+=(s,e)=>b.BackColor=dark?Color.FromArgb(48,78,98):Color.FromArgb(220,235,252);
-            b.MouseLeave+=(s,e)=>b.BackColor=BackColor;
-            b.Click+=(s,e)=>{try{accept(index);}catch(Exception err){MessageBox.Show(err.Message,"AConvert");}};
-            Controls.Add(b);x+=b.Width;
+        // Keep the arrows stationary as results change width.
+        int width=0;
+        foreach(string value in values)width=Math.Max(width,TextRenderer.MeasureText(value,Font).Width+22);
+        int count=Math.Min(3,values.Length);
+        while(count>1 && width*count>560)count--;
+        var cells=new Label[count];
+        int first=0;
+        Action<int> scroll=step=>{
+            first=(first+step+values.Length)%values.Length;
+            for(int i=0;i<count;i++){
+                string value=values[(first+i)%values.Length];
+                cells[i].Text=value;
+                cells[i].AccessibleName=value;
+            }
+            if(step!=0 && Browsed!=null)Browsed();
+        };
+        int x=4,arrow=Font.Height+12;
+        if(values.Length>count){
+            Choice("‹",x,arrow,()=>scroll(-1)).AccessibleName="Previous unit";
+            x+=arrow;
         }
-        Size=new Size(x+5,Font.Height+20);
+        for(int i=0;i<count;i++){
+            int index=i;
+            cells[i]=Choice("",x,width,()=>accept((first+index)%values.Length));
+            x+=width;
+        }
+        if(values.Length>count){
+            Choice("›",x,arrow,()=>scroll(1)).AccessibleName="Next unit";
+            x+=arrow;
+        }
+        scroll(0);
+        Size=new Size(x+4,Font.Height+20);
     }
     public void Place(int x,int y,int height,int hwnd){
         var area=Screen.FromPoint(new Point(x,y)).WorkingArea;

@@ -9,6 +9,12 @@ class Checks {
  }
  static void Main(){
   foreach(var u in e.Units.Values)if(e.Units[u.Target].Group!=u.Group)throw new Exception(u.Name);
+  var minutes=e.Scan("1440 minutes").Single();
+  var nearby=e.Choices(minutes).Take(3).Select(u=>u.Name).ToArray();
+  if(!new[]{"s","h","d"}.All(nearby.Contains))throw new Exception("Missing common minute conversions");
+  Check("1440 minutes","d","1 d");
+  Check("90 min","h","1.5 h");
+  Check("2 hours","min","120 min");
   Check("24 inches","cm","60.96 cm");
   Check("5'11\"","cm","180.34 cm");
   Check("2 1/2 in","mm","63.5 mm");

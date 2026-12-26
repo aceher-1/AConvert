@@ -123,6 +123,7 @@ namespace AConvert {
                 last=pos;previous=key;changed=DateTime.UtcNow;
             }
             if(bubble!=null){
+                if(bubble.Bounds.Contains(Cursor.Position))shown=DateTime.UtcNow;
                 if((DateTime.UtcNow-shown).TotalSeconds>3||GetAsyncKeyState(27)<0)Hide();
                 return;
             }
@@ -132,11 +133,12 @@ namespace AConvert {
             if(h==null)return;
             int x,y,w,height;
             app.ActiveWindow.GetPoint(out x,out y,out w,out height,app.Selection.Range);
-            var options=Options(h).Take(3).ToList();
+            var options=Options(h).ToList();
             bubble=new Bubble(options.Select(u=>h.M.Format(u,prefs.Digits)).ToArray(),i=>{
                 if(app.Selection.Start==pos&&app.Selection.End==pos&&h.Range.Document==app.ActiveDocument)Apply(h,options[i],false);
                 Hide();
             });
+            bubble.Browsed+=()=>shown=DateTime.UtcNow;
             shown=DateTime.UtcNow;
             bubble.Place(x,y,height,window);
         }catch(Exception){Hide();pending=false;}
