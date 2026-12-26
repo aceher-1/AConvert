@@ -9,6 +9,10 @@ class Checks {
  }
  static void Main(){
   foreach(var u in e.Units.Values)if(e.Units[u.Target].Group!=u.Group)throw new Exception(u.Name);
+  foreach(string tail in new[]{" ["," (","\t[241.2 min"," (241.2 min]","\u00a0["})
+    if(!Engine.Unfinished(tail,Engine.Pair(tail)))throw new Exception("Unsafe append after 4.02 hr"+tail);
+  foreach(string tail in new[]{" (241.2 min)"," [241.2 min]"," ago","\r["})
+    if(Engine.Unfinished(tail,Engine.Pair(tail)))throw new Exception("Unexpected skip "+tail);
   var minutes=e.Scan("1440 minutes").Single();
   var nearby=e.Choices(minutes).Take(3).Select(u=>u.Name).ToArray();
   if(!new[]{"s","h","d"}.All(nearby.Contains))throw new Exception("Missing common minute conversions");

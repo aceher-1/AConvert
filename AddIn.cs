@@ -79,7 +79,8 @@ namespace AConvert {
         if(bracket.Length==1 && after.StartsWith(close))extra=1;
         else if(bracket.Length==1 && after.Length>0 && !char.IsWhiteSpace(after[0]))return null;
         if(bracket.Length==0){
-            var pair=Regex.Match(after,@"^ *([(\[])([^)\]\r]{0,64})[)\]]");
+            var pair=Engine.Pair(after);
+            if(Engine.Unfinished(after,pair))return null;
             if(pair.Success){
                 square=pair.Groups[1].Value=="[";
                 close=square?"]":")";
@@ -123,6 +124,7 @@ namespace AConvert {
                 last=pos;previous=key;changed=DateTime.UtcNow;
             }
             if(bubble!=null){
+                bubble.AnchorTo(app.ActiveWindow,app.Selection.Range);
                 if(bubble.Bounds.Contains(Cursor.Position))shown=DateTime.UtcNow;
                 if((DateTime.UtcNow-shown).TotalSeconds>3||GetAsyncKeyState(27)<0)Hide();
                 return;
@@ -131,8 +133,6 @@ namespace AConvert {
             pending=false;
             Hit h=Find(false);
             if(h==null)return;
-            int x,y,w,height;
-            app.ActiveWindow.GetPoint(out x,out y,out w,out height,app.Selection.Range);
             var options=Options(h).ToList();
             bubble=new Bubble(options.Select(u=>h.M.Format(u,prefs.Digits)).ToArray(),i=>{
                 if(app.Selection.Start==pos&&app.Selection.End==pos&&h.Range.Document==app.ActiveDocument)Apply(h,options[i],false);
@@ -140,7 +140,7 @@ namespace AConvert {
             });
             bubble.Browsed+=()=>shown=DateTime.UtcNow;
             shown=DateTime.UtcNow;
-            bubble.Place(x,y,height,window);
+            bubble.Place(app.ActiveWindow,app.Selection.Range,window);
         }catch(Exception){Hide();pending=false;}
     }
     void Apply(Hit h,Unit u,bool replace){

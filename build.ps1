@@ -12,7 +12,7 @@ if($LASTEXITCODE){throw 'Compile tests'}
 if($LASTEXITCODE){throw 'Checks failed'}
 & $csc /nologo /target:library /platform:x64 /resource:Units.txt /out:build\AConvert.dll @refs Engine.cs AddIn.cs UI.cs Review.cs
 if($LASTEXITCODE){throw 'Compile add-in'}
-& $csc /nologo /target:winexe /platform:x64 /resource:Units.txt /out:build\AConvert.exe @refs Engine.cs AddIn.cs UI.cs Review.cs Companion.cs
+& $csc /nologo /target:winexe /win32manifest:AConvert.manifest /platform:x64 /resource:Units.txt /out:build\AConvert.exe @refs Engine.cs AddIn.cs UI.cs Review.cs Companion.cs Tray.cs
 if($LASTEXITCODE){throw "Compile companion"}
 if(!(Test-Path build\wix\candle.exe)){
  Invoke-WebRequest https://github.com/wixtoolset/wix3/releases/download/wix3141rtm/wix314-binaries.zip -OutFile build/wix.zip

@@ -2,7 +2,7 @@
 
 Offline engineering unit conversions while writing in Microsoft Word for Windows.
 
-[Download the Windows preview](https://github.com/aceher-1/AConvert/releases/download/v0.2.0/AConvert.msi) · [Releases](https://github.com/aceher-1/AConvert/releases)
+[Download the Windows preview](https://github.com/aceher-1/AConvert/releases/download/v0.2.1/AConvert.msi) · [Releases](https://github.com/aceher-1/AConvert/releases)
 
 ## Getting started
 
@@ -29,7 +29,7 @@ Requires Windows 11 x64, .NET Framework 4.8 and 64-bit Microsoft 365 desktop Wor
 
 ## Preview limitations
 
-The companion targets one running Word instance. Use a click to accept. Tab keeps its usual behavior. A popup is a separate window and may lag on scrolling or changes of display scale. Review compares formatted results, so differences in precision can appear alongside incorrect values. AConvert does not maintain live links between quantities. Expressions are limited to supported patterns, including simple addition and subtraction of compatible quantities. Unsupported syntax, localized numbers and ambiguous symbols may be missed or only partially recognized. Review may skip fields, equations or complex ranges. Replacing mixed formatting may change it.
+The companion targets one running Word instance. Use a click to accept. Tab keeps its usual behavior. Suggestions appear in a temporary Word-owned popup. AConvert tracks the caret in physical screen pixels. The tray icon uses a message-only window. At 150% scaling, testing confirmed the popup followed the active window across two documents in one Word instance. Mixed-DPI monitor transitions remain unverified. Review skips measurements followed by unfinished brackets. Review compares formatted results, so differences in precision can appear alongside incorrect values. AConvert does not maintain live links between quantities. Expressions are limited to supported patterns, including simple addition and subtraction of compatible quantities. Unsupported syntax, localized numbers and ambiguous symbols may be missed or only partially recognized. Review may skip fields, equations or complex ranges. Replacing mixed formatting may change it.
 
 ## Building
 

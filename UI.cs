@@ -31,7 +31,7 @@ namespace AConvert {
         return b;
     }
     public Bubble(string[] values,Action<int> accept){
-        ShowInTaskbar=false;FormBorderStyle=FormBorderStyle.None;StartPosition=FormStartPosition.Manual;
+        Text="AConvert suggestions";ShowInTaskbar=false;FormBorderStyle=FormBorderStyle.None;StartPosition=FormStartPosition.Manual;
         Font=new Font("Segoe UI",10);
         bool dark=(int)Registry.GetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize","AppsUseLightTheme",1)==0;
         BackColor=dark?Color.FromArgb(48,48,48):Color.FromArgb(247,249,252);
@@ -69,9 +69,14 @@ namespace AConvert {
         scroll(0);
         Size=new Size(x+4,Font.Height+20);
     }
-    public void Place(int x,int y,int height,int hwnd){
+    public void AnchorTo(Microsoft.Office.Interop.Word.Window window,Microsoft.Office.Interop.Word.Range caret){
+        int x,y,width,height;
+        window.GetPoint(out x,out y,out width,out height,caret);
         var area=Screen.FromPoint(new Point(x,y)).WorkingArea;
         Location=new Point(Math.Max(area.Left,Math.Min(area.Right-Width,x-20)),y+height+Height+6>area.Bottom?y-Height-4:y+height+4);
+    }
+    public void Place(Microsoft.Office.Interop.Word.Window window,Microsoft.Office.Interop.Word.Range caret,int hwnd){
+        AnchorTo(window,caret);
         Show(new Owner(hwnd));
 
         int rounded=2;DwmSetWindowAttribute(Handle,33,ref rounded,4);
@@ -114,6 +119,7 @@ namespace AConvert {
                 Registry.SetValue(Path,"Custom",Custom=custom.Text);
                 f.Close();
             };
+            f.Scale(new SizeF(f.DeviceDpi/96f,f.DeviceDpi/96f));
             f.ShowDialog();
         }
     }

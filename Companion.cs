@@ -6,7 +6,7 @@ using Word=Microsoft.Office.Interop.Word;
 
 namespace AConvert {
  public partial class AddIn {
-    NotifyIcon tray;
+    Tray tray;
     Timer connect=new Timer{Interval=1200};
     [STAThread]static void Main(){
         bool first;
@@ -24,8 +24,7 @@ namespace AConvert {
         menu.Items.Add("Review conversions",null,(s,e)=>Review());
         menu.Items.Add("AConvert settings",null,(s,e)=>Settings(null));
         menu.Items.Add("Exit",null,(s,e)=>Application.Exit());
-        tray=new NotifyIcon{Icon=System.Drawing.SystemIcons.Application,Text="AConvert · waiting for Word",ContextMenuStrip=menu,Visible=true};
-        tray.DoubleClick+=(s,e)=>Settings(null);
+        tray=new Tray(menu,()=>Settings(null));
         timer.Tick+=Tick;
         connect.Tick+=(s,e)=>{
             try {
